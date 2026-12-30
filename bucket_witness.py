@@ -64,12 +64,23 @@ def audit(data):
             "min_witness": witness(low), "max_witness": witness(high)}
 
 
+def unique_object(pairs):
+    """Reject ambiguous input before JSON's default last-key-wins behavior."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("json_path", type=Path)
     args = parser.parse_args()
     try:
-        result = audit(json.loads(args.json_path.read_text(encoding="utf-8")))
+        result = audit(json.loads(args.json_path.read_text(encoding="utf-8"),
+                                  object_pairs_hook=unique_object))
     except (OSError, ValueError) as error:
         parser.exit(2, f"bucket-witness: {error}\n")
     print(json.dumps(result, indent=2))

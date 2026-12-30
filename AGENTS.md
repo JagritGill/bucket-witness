@@ -17,7 +17,8 @@ No install needed. From the repo root, verified commands:
 The release gate checks syntax; no separate lint/typecheck is configured.
 
 Keep exact integer arithmetic, closed intervals, the inclusive threshold,
-and compressed witnesses that match every count and the sum. Don't add
+and compressed witnesses that match every count and the sum. Reject duplicate
+JSON object keys at the CLI boundary before auditing aggregates. Don't add
 network access, live metrics, real logs or credentials. Don't assume a
 bucket's contents are evenly distributed. Preserve JSON output and exit
 behavior unless documenting a deliberate breaking change. Rerun the

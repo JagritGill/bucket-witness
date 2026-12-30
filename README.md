@@ -21,7 +21,9 @@ Each bucket is `[low, high, count]`, with both integer endpoints included.
 Buckets must be sorted and nonoverlapping; gaps are allowed and contain no
 observations. `sum` and `threshold` must be nonnegative integers in the
 same units as the bounds. Each witness is a list of `[value, count]` pairs.
-An impossible or invalid input exits 2. A valid audit exits 0, even when
+An impossible or invalid input exits 2. Duplicate JSON object keys are
+invalid, even when their values agree, so conflicting aggregates cannot be
+silently replaced during parsing. A valid audit exits 0, even when
 the count is uncertain. Reported endpoints describe the supplied model,
 not confidence intervals or observed raw values.
 

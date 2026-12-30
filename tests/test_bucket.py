@@ -2,6 +2,7 @@ import itertools
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -80,3 +81,24 @@ class AuditTests(unittest.TestCase):
                               str(ROOT / "examples/nonexistent.json")], capture_output=True)
         self.assertEqual(bad.returncode, 2)
         self.assertFalse(bad.stdout)
+
+    def test_cli_rejects_duplicate_json_keys(self):
+        # Conflicting sums used to silently select the last value. Reject
+        # duplicate members even when identical, regardless of field order.
+        documents = [
+            '{"buckets":[[0,10,4]],"sum":0,"sum":26,"threshold":5}',
+            '{"buckets":[[0,10,4]],"sum":26,"threshold":5,"sum":0}',
+            '{"buckets":[[0,10,4]],"sum":26,"threshold":5,"threshold":5}',
+            '{"buckets":[[0,10,4]],"buckets":[[0,10,4]],"sum":26,"threshold":5}',
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.json"
+            for document in documents:
+                with self.subTest(document=document):
+                    source.write_text(document, encoding="utf-8")
+                    completed = subprocess.run(
+                        [sys.executable, "-B", str(ROOT / "bucket_witness.py"), str(source)],
+                        capture_output=True)
+                    self.assertEqual(completed.returncode, 2)
+                    self.assertFalse(completed.stdout)
+                    self.assertIn(b"duplicate JSON object key", completed.stderr)
